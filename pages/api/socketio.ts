@@ -1,12 +1,20 @@
-import {PrismaClient} from "@prisma/client/"
+import {PrismaClient} from "@prisma/client"
 import {NextApiRequest, NextApiResponse} from "next";
 import {Server} from 'socket.io'
+import type {Server as HttpServer} from "http"
+
+type SocketServer = HttpServer & {io?: Server};
 
 const prisma = new PrismaClient();
 const ioHandler = (req: NextApiRequest, res: NextApiResponse) => {
-    if (!res.socket.server.io) {
+    const server = (res.socket as unknown as {server?: SocketServer} | null)?.server;
+    if (!server) {
+        res.status(500).end("Server unavailable");
+        return;
+    }
+    if (!server.io) {
         console.log('*First use, starting socket.io')
-        const io = new Server(res.socket.server)
+        const io = new Server(server)
 
         io.on('connection', socket => {
             // All Server Instance Here
@@ -160,7 +168,7 @@ const ioHandler = (req: NextApiRequest, res: NextApiResponse) => {
                 // await socket.emit('thVisit', data, register=true)
             });
         })
-        res.socket.server.io = io;
+        server.io = io;
     } else {
         console.log('socket.io already running')
     }

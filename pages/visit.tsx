@@ -19,7 +19,7 @@ const VisitForm = () => (
             for (const i in values.TXNForm){
                 //let isTrue = (values.TXNForm[i].type === "true" || values.TXNForm[i].type === true);
                 //values.TXNForm[i].type = isTrue;
-                values.TXNForm[i].type = values.TXNForm[i].type === "true" || values.TXNForm[i].type === true;
+                values.TXNForm[i].type = String(values.TXNForm[i].type) === "true";
             }
             //console.log(values);
             await socketio.emit('visit', values);
@@ -75,7 +75,7 @@ export default function visit_page() {
     const socket = useSocket(); //Instance
     useEffect(() => {
         if (socket) {
-            socket.on('txn_response', (msg)=> {console.log(msg.data)});
+            socket.on('txn_response', (msg: {data: unknown}) => {console.log(msg.data)});
         }
     }, [socket]);
     return (

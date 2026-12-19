@@ -53,7 +53,7 @@ export default function patient_page() {
     const socket = useSocket(); // Instance
     useEffect(() => {
         if (socket) {
-            socket.on('hn_response', (msg) => {
+            socket.on('hn_response', (msg: {data: unknown}) => {
                 console.log(msg.data)
             });
         }
@@ -76,7 +76,7 @@ export default function patient_page() {
                 <p>
                     <label htmlFor="hnbox">HN:</label>
                     <textarea name="hnbox" id="hnbox" placeholder="Up to 10 HNs, separated by space bar"
-                              cols="30" rows="5" required></textarea>
+                              cols={30} rows={5} required></textarea>
                 </p>
                 <button type="submit">Submit HN</button>
             </form>
