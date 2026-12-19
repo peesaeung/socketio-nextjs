@@ -1,10 +1,10 @@
 import {useEffect, useState} from "react";
-import io from "socket.io-client";
+import io, {Socket} from "socket.io-client";
 
 export let socketio = io();
 
 export function useSocket() {
-    const [socket, setSocket] = useState(null);
+    const [socket, setSocket] = useState<Socket | null>(null);
     useEffect(() => {
         fetch('/api/socketio').finally(() => {
             socketio.on('connect', () => {
@@ -18,13 +18,10 @@ export function useSocket() {
                 console.log(msg);
             });
             setSocket(socketio);
-
-            function cleanup() {
-                socket.disconnect()
-            }
-
-            return cleanup;
         })
+        return () => {
+            socketio.disconnect();
+        };
     }, [])
     return socket;
 }

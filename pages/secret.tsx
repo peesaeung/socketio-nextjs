@@ -91,7 +91,7 @@ export default function secret_page() {
     const socket = useSocket(); //Instance
     useEffect(() => {
         if (socket) {
-            socket.on('secret_response', (msg) => {
+            socket.on('secret_response', (msg: {data: unknown}) => {
                 console.log(msg.data)
                 //set_txn_log(txn_log = msg.data);
             });
